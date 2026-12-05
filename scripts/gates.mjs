@@ -12,6 +12,7 @@ export const gates = [
   "test:process-review",
   "test:land-recovery",
   "test:label-issues",
+  "test:pr-state",
   "test:pinned-node",
   "test:triage-finder",
   "test:read-main",
