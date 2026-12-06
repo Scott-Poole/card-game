@@ -4,17 +4,21 @@ For the three readiness states and human-only backlog promotion, follow [triage 
 
 The nightly T3 task runs at 02:00 local time with a fresh session. Its entry point
 is [.agents/skills/triage/nightly.md](../../.agents/skills/triage/nightly.md).
-It settles trusted-author needs-triage tickets oldest first and sends decisions
-reserved for Scott to dedicated grilling threads, capped at 10 open grills.
+It settles trusted-author `needs-triage` tickets oldest first, and for a decision
+reserved for Scott posts a `## Needs you` comment instead of asking. It never opens
+a grill: the t3-workflows `triage` dispatcher does that for every ticket with a
+trusted `## Needs you`, so the two never launch the same grill. What reaches the
+nightly run is what nothing else handles: bugs QA filed on `main`, process-review
+tickets, tickets filed by hand.
 
-The finder uses paginated GitHub queries and the landed tick trust policy. It emits
-TRIAGE issue numbers and CHECK entries for grilling reservations. T3 verifies those
-threads, then supplies run-local states through `--grills` to produce STALE entries.
-This split keeps T3 access in the agent and deterministic filtering in the tested
-CLI. Unknown states fail closed. No ticket body scanning happens in the script.
+The finder (`scripts/triage-finder.mjs`) uses paginated GitHub queries and trusts
+authors by GitHub's `author_association` (OWNER, MEMBER or COLLABORATOR), the same
+rule the workflows apply. It emits `TRIAGE <n>` for tickets that need triage, have
+no `grilling` label and no trusted `## Needs you` comment. No ticket body scanning
+happens in the script.
 
 The scheduler API does not expose model or effort fields. The task prompt therefore
-routes execution to `claude.workhorse` with its catalog options through delegate; the scheduled session
+picks a model with the t3-workflows picker through delegate; the scheduled session
 only orchestrates that run. Empty finder output ends before delegation.
 
 To recreate the schedule, call `schedule_task` with `freshSession: true`,
@@ -23,9 +27,10 @@ Use this prompt:
 
 > Run nightly ticket triage for Scott-Poole/card-game. Load read-main and use its
 > landed read-only checkout. Run node scripts/triage-finder.mjs there first. Empty
-> stdout ends with zero launches after querying and reporting only the backlog count
-> per nightly.md step 1. Otherwise load delegate and launch
-> one shared, read-only general child using the first target from `bash "<read-main path>/.agents/skills/delegate/route.sh" plan`
-> with its returned options. Give it the checkout path and tell it to follow .agents/skills/triage/nightly.md
-> exactly. Await its outcome and report failures; do not substitute another model.
-> Do not edit the primary checkout.
+> stdout ends with zero tickets settled after querying and reporting only the backlog
+> count per nightly.md step 1. Otherwise load delegate and launch one shared,
+> read-only general child on the `target` printed by
+> `node ~/.t3/workflows/picker/pick.ts 6`, passed unchanged. Give it the checkout path
+> and tell it to follow .agents/skills/triage/nightly.md exactly. Await its outcome
+> and report failures; do not substitute another model. Do not edit the primary
+> checkout.

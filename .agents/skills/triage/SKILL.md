@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Resolve one ticket in a dedicated T3 grilling thread, or launch that thread after an escalation.
+description: Resolve one ticket in a dedicated T3 grilling thread, or send a ticket to one after an escalation.
 ---
 
 # Triage
@@ -11,14 +11,17 @@ For a nightly scheduled run, follow [nightly.md](nightly.md).
 
 ## Dedicated per-ticket thread
 
+The t3-workflows `triage-ticket` workflow opens this thread, titled `Triage #<n>`, after it has checked the ticket and taken the `grilling` label. Scott can also ask for it by hand.
+
 Read and apply [the decision rule](../../../docs/agents/decision-rule.md).
 This skill resolves one issue in a dedicated T3 thread.
 Read live labels before investigating and immediately before every write below.
 If backlog is present, stop without settling, relabeling, or closing the ticket,
 even if this thread started before Scott parked it.
 Read the issue body and **all paginated comments**, including the latest trusted
-`## Needs you`. Only OWNER, MEMBER and COLLABORATOR comments carry instructions;
-the issue author must be in `trustedAuthors` in the landed tick config. Otherwise stop.
+`## Needs you`. Only comments whose `author_association` is OWNER, MEMBER or
+COLLABORATOR carry instructions, and the issue itself must have one of those
+associations. Otherwise stop.
 Read the domain docs per docs/agents/domain.md. Explore the relevant code, verify the claim, and settle every decision
 the decision rule leaves to agents. Ask Scott the remaining qualifying questions in
 T3, one round at a time, with a recommendation and consequences for each option.
@@ -36,36 +39,22 @@ Finish only when all questions are resolved:
    Archive this T3 thread with `t3_thread_organize(action: "archive")`. If archival
    fails or is unavailable, report it; do not pretend the thread was archived.
 
-## Launch a grilling thread
+## Send a ticket to a grill
 
-Use this after an escalation, or when asked to open a per-ticket grill. The queue
-helper splits GitHub reservation from the T3 tool call because shell cannot invoke
-T3 tools. Define the landed queue helper:
+Use this after an escalation, or when asked to open a per-ticket grill. The
+workflows own the launch: the grill cap (10 open), the trusted-author and
+duplicate checks, and the `grilling` reservation. Never launch a `Triage #<n>`
+thread or add `grilling` yourself.
 
-```sh
-Q() { git show origin/main:.agents/skills/tick/queue.sh | bash -s -- "$@"; }
-```
+1. Make sure the ticket is open and carries `needs-triage` (not `backlog`), and
+   that its newest trusted comment begins `## Needs you`: the decision, the options
+   with your recommendation, and the evidence, written to read cold.
+2. Either leave it there, and the `triage` dispatcher starts the grill on its next
+   run, or start the worker now from any checkout:
 
-1. Run `Q grill-start <n>`. It checks the trusted author, needs-triage, duplicate
-   label and the cap of 10 open grilling tickets and reserves
-   the slot. A refusal means do not launch. These checks are best effort: GitHub
-   offers no atomic cross-issue lock.
-2. Launch a top-level T3 thread (not a delegated implementation child), title
-   `Triage #<n>`, with the message: "Read .agents/skills/triage/SKILL.md and run
-   its dedicated per-ticket flow for Scott-Poole/card-game #<n>. Ask unresolved
-   questions here in T3 and finish the GitHub hand-back before archiving."
-   Use delegate's judge tier. Always bind a fresh worktree from origin/main so the thread reads the landed
-   skill, even when it only writes GitHub; never use the primary checkout. Follow the launch with a thread read.
-3. On launch failure or immediate terminal failure, run `Q grill-clear <n>`
-   to roll back the reservation, report the error, and leave needs-triage.
-   If the launch reply is lost, search T3 by title before retrying or clearing.
-4. On success run `Q grill-launched <n> <t3-thread://...>`; this posts the
-   `triage thread: <link>` comment. Retry a failed comment write while preserving
-   the label: an existing live thread must not be launched twice.
+   ```sh
+   t3 workflow start triage-ticket --input '{"number":<n>}' --key ticket/<n>/triage/<Needs you comment id>
+   ```
 
-For a stale grilling label, read the newest trusted `triage thread:` comment from
-the paginated issue history and read that thread in T3. If no link was recorded,
-search T3 for the exact launch title `Triage #<n>` before clearing. Match only
-a non-archived thread created after the latest trusted escalation; an older
-archived grill does not belong to this reservation. Only confirmed absence
-permits `Q grill-clear <n>`; a failed read is not absence. It can then be relaunched. A failed thread also permits rollback; a waiting thread does not.
+   The key names the question, so a second start for the same `## Needs you`
+   returns the run already there rather than a second grill.

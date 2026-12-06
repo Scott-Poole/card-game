@@ -62,7 +62,7 @@ def classify(row, primary):
     if (Path.home() / '.t3' / 'worktrees' / 'card-game').resolve() not in path.parents:
         return 'unmanaged', 'keep', 'outside T3 worktree root'
     match = re.fullmatch(r'(ticket|plan)/(\d+)-.+|pr-(\d+)', branch)
-    # land names a worktree pr-N even when its branch has a different name.
+    # Review runs named a worktree pr-N even when its branch had a different name.
     if not match and re.fullmatch(r'pr-\d+', path.name):
         match = re.fullmatch(r'pr-(\d+)', path.name)
         kind, number = 'pr', match[1]

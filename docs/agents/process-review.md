@@ -4,11 +4,11 @@ A weekly T3 task reviews how agent work went. It runs the collector in [`.agents
 
 ## Schedule
 
-Weekly, Monday 06:00 local time, independent of the tick. The scheduler API takes no model or effort fields, so the task prompt routes the run like the [nightly triage](nightly-triage.md): the scheduled session loads `read-main` and `delegate`, launches one general child on the first target of `bash "<read-main path>/.agents/skills/delegate/route.sh" plan` with its returned options (a workhorse-tier model at `high` effort), and tells it to read and follow `.agents/skills/process-review/SKILL.md` from the read-main view. The child stops after two hours of wall clock.
+Weekly, Monday 06:00 local time, independent of the workflows. The scheduler API takes no model or effort fields, so the task prompt picks the model like the [nightly triage](nightly-triage.md): the scheduled session loads `read-main` and `delegate`, launches one general child on the `target` of `node ~/.t3/workflows/picker/pick.ts 6`, and tells it to read and follow `.agents/skills/process-review/SKILL.md` from the read-main view. The child stops after two hours of wall clock.
 
 To recreate the schedule, call `schedule_task` with `freshSession: true`, `bindToCurrentThread: false` and `schedule: {type: "fixed_time", timeOfDay: "06:00", weekdays: [1]}`. To pause it, disable that task (`schedule_task` with its `scheduledTaskId` and `enabled: false`). Use this prompt:
 
-> Run the weekly process review for Scott-Poole/card-game. Load read-main and use its read-only checkout, then load delegate and launch one general child on the first target from `bash "<read-main path>/.agents/skills/delegate/route.sh" plan` with its returned options. Tell it to read `.agents/skills/process-review/SKILL.md` in that checkout and follow it exactly, passing it the checkout path. Await its outcome and report failures; do not substitute another model. Do not edit the primary checkout.
+> Run the weekly process review for Scott-Poole/card-game. Load read-main and use its read-only checkout, then load delegate and launch one general child on the `target` printed by `node ~/.t3/workflows/picker/pick.ts 6`, passed unchanged. Tell it to read `.agents/skills/process-review/SKILL.md` in that checkout and follow it exactly, passing it the checkout path. Await its outcome and report failures; do not substitute another model. Do not edit the primary checkout.
 
 ## Measures
 

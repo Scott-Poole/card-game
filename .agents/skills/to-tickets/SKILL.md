@@ -53,7 +53,7 @@ Publish the tickets to GitHub:
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
-When all children are closed, `queue.sh parent-done <child>` closes the parent with one comment listing the children.
+When all children are closed, close the parent with one comment listing the children.
 
 <issue-template>
 

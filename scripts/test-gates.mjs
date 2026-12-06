@@ -58,23 +58,23 @@ try {
     /"test:example" is a package\.json script missing/,
   );
 
-  const withoutQueue = { ...scripts };
-  delete withoutQueue["test:queue"];
-  result = await run("ghost", withoutQueue);
+  const withoutWorktrees = { ...scripts };
+  delete withoutWorktrees["test:worktrees"];
+  result = await run("ghost", withoutWorktrees);
   assert.notEqual(result.status, 0, "a gate with no script must fail");
   assert.match(
     result.stderr,
-    /"test:queue" is in the gate list but package\.json has no such script/,
+    /"test:worktrees" is in the gate list but package\.json has no such script/,
   );
 
   const bullet = checkBullet(agents);
   result = await run(
     "named",
     scripts,
-    agents.replace(bullet, `${bullet} Also runs test:queue.`),
+    agents.replace(bullet, `${bullet} Also runs test:worktrees.`),
   );
   assert.notEqual(result.status, 0, "a gate named in AGENTS.md must fail");
-  assert.match(result.stderr, /names "test:queue"/);
+  assert.match(result.stderr, /names "test:worktrees"/);
 
   result = await run(
     "unpointed",
@@ -180,7 +180,7 @@ assert.equal(
 // The bullet is the whole list item, so wrapped text counts and the next item does not.
 assert.equal(
   findAgentsDrift({
-    agents: `${bulletWith(`static checks. ${pointer}`)}  Runs test:queue and build-storybook.\n`,
+    agents: `${bulletWith(`static checks. ${pointer}`)}  Runs test:worktrees and build-storybook.\n`,
     gates,
   }).length,
   2,
@@ -197,7 +197,7 @@ assert.deepEqual(
 for (const marker of ["-", "*", "1."]) {
   assert.equal(
     findAgentsDrift({
-      agents: `${bulletWith(`static checks. ${pointer}`)}  ${marker} Runs test:queue.\n`,
+      agents: `${bulletWith(`static checks. ${pointer}`)}  ${marker} Runs test:worktrees.\n`,
       gates,
     }).length,
     1,
@@ -206,7 +206,7 @@ for (const marker of ["-", "*", "1."]) {
 }
 assert.equal(
   findAgentsDrift({
-    agents: `${bulletWith(`static checks. ${pointer}`)}\n  Runs test:queue.\n`,
+    agents: `${bulletWith(`static checks. ${pointer}`)}\n  Runs test:worktrees.\n`,
     gates,
   }).length,
   1,
@@ -222,7 +222,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   findAgentsDrift({
-    agents: `${bulletWith(`static checks. ${pointer}`)}- Other: test:queue lives here.\n\nProse about test:queue.\n## test:queue heading\n`,
+    agents: `${bulletWith(`static checks. ${pointer}`)}- Other: test:worktrees lives here.\n\nProse about test:worktrees.\n## test:worktrees heading\n`,
     gates,
   }),
   [],
