@@ -36,7 +36,7 @@ function needs(ok, reason) {
   return ok ? { available: true } : unavailable(reason);
 }
 
-export function buildReport({ now, days, all, t3, claude, codex, skills, hygiene, target }) {
+export function buildReport({ now, days, all, t3, claude, codex, skills, hygiene }) {
   const until = Date.parse(now);
   const since = all ? null : until - days * 86400000;
   const inWindow = (timestamp) => {
@@ -160,7 +160,6 @@ export function buildReport({ now, days, all, t3, claude, codex, skills, hygiene
     ...needs(t3.available, t3.reason),
     rows: mixRows,
     claudeShare: {
-      target,
       implementClaudeThreads: implementClaude,
       implementCodexThreads: implementCodex,
       achieved: share(implementClaude, implementClaude + implementCodex),
