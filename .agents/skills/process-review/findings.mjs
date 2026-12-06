@@ -13,10 +13,6 @@ const maxSkills = 3;
 export const maxTickets = 3;
 
 export const categories = {
-  "routing-share-off-target": {
-    title: "Routing share off target",
-    sentence: "The share of implement threads run on Claude is away from its target.",
-  },
   "failed-runs": {
     title: "Failed runs",
     sentence: "Runs failed often enough to cost real work.",
@@ -97,10 +93,10 @@ export const proposals = {
     ],
   },
   "adjust-routing": {
-    sentence: "Adjust model or provider routing toward the target.",
+    sentence: "Adjust the model picker or a workflow's rating.",
     acceptance: [
-      "The routing configuration changes and `bash .agents/skills/delegate/route.sh plan` reflects it.",
-      "The next process review reports the measure closer to its target.",
+      "The model picker or a workflow's rating changes, and `node ~/.t3/workflows/picker/pick.ts --scale` reflects it.",
+      "The next process review reports the measure moved the intended way.",
     ],
   },
   "clean-hygiene": {
@@ -139,12 +135,6 @@ export const metrics = {
     unit: "share",
     node: (r) => r.mix,
     read: (r) => r.mix.claudeShare.achieved,
-  },
-  "routing-share-target": {
-    label: "Claude share target",
-    unit: "share",
-    node: (r) => r.mix,
-    read: (r) => r.mix.claudeShare.target,
   },
   "failed-runs": {
     label: "Failed runs",

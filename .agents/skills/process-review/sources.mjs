@@ -577,18 +577,6 @@ export function readSkills(repo) {
   return { available: true, skills };
 }
 
-export function readTarget(repo) {
-  try {
-    const config = JSON.parse(
-      readFileSync(join(repo, ".agents", "skills", "tick", "config.json"), "utf8"),
-    );
-    const target = config?.implement?.claudeShare;
-    return typeof target === "number" ? target : null;
-  } catch {
-    return null;
-  }
-}
-
 function git(args) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),

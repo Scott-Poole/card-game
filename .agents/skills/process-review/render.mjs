@@ -102,7 +102,7 @@ export function renderMarkdown(report) {
             ["role", "provider", "threads", "runs", "run minutes"],
             report.mix.rows.map((row) => [row.role, row.provider, row.threads, row.runs, row.runMinutes]),
           ) +
-            `\nclaudeShare achieved ${percent(report.mix.claudeShare.achieved)} against target ${cell(report.mix.claudeShare.target)} (${report.mix.claudeShare.implementClaudeThreads} Claude and ${report.mix.claudeShare.implementCodexThreads} Codex implement threads). Threads with no recognised role: ${report.mix.unclassifiedThreads}.\n`,
+            `\nclaudeShare achieved ${percent(report.mix.claudeShare.achieved)} (${report.mix.claudeShare.implementClaudeThreads} Claude and ${report.mix.claudeShare.implementCodexThreads} Codex implement threads). Threads with no recognised role: ${report.mix.unclassifiedThreads}.\n`,
     ),
   );
 

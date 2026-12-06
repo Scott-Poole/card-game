@@ -188,11 +188,6 @@ function buildRepo() {
   skill("tdd", { description: "T".repeat(20) });
   skill("plan", { description: "P".repeat(20) });
   skill("tick", { description: "K".repeat(20) });
-  mkdirSync(join(repo, ".agents", "skills", "tick"), { recursive: true });
-  writeFileSync(
-    join(repo, ".agents", "skills", "tick", "config.json"),
-    JSON.stringify({ implement: { claudeShare: 0.5 } }),
-  );
   git("add", "-A");
   git("commit", "-q", "-m", "init");
   git("update-ref", "refs/remotes/origin/main", "HEAD");
@@ -737,7 +732,6 @@ try {
   assert.equal(week.mix.claudeShare.implementClaudeThreads, 2);
   assert.equal(week.mix.claudeShare.implementCodexThreads, 0);
   assert.equal(week.mix.claudeShare.achieved, 1);
-  assert.equal(week.mix.claudeShare.target, 0.5);
 
   // Runs: durations and failure classes; the other project never appears.
   const runs = (p) => week.runs.byProvider.find((x) => x.provider === p);

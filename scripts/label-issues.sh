@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# Issue-event adapter: trust policy always comes from the default branch.
+# Issue-event adapter: only issues opened by the repo's owner, members or collaborators are labelled.
 set -euo pipefail
-config=$(gh api "repos/$GITHUB_REPOSITORY/contents/.agents/skills/tick/config.json?ref=$DEFAULT_BRANCH" -H 'Accept: application/vnd.github.raw+json')
-jq -e '.trustedAuthors | type == "array" and all(.[]; type == "string")' <<< "$config" >/dev/null
-author=$(jq -r '.issue.user.login' "$GITHUB_EVENT_PATH")
-jq -e --arg author "$author" '.trustedAuthors | index($author) != null' <<< "$config" >/dev/null || exit 0
+jq -e '.issue.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")' "$GITHUB_EVENT_PATH" >/dev/null || exit 0
 number=$(jq -er '.issue.number | select(type == "number")' "$GITHUB_EVENT_PATH")
 issue=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number")
 action=$(jq -r '.action' "$GITHUB_EVENT_PATH")

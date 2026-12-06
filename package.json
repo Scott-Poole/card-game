@@ -16,8 +16,7 @@
     "fix": "pnpm lint --fix; pnpm format",
     "test": "vitest run",
     "test:guardrail": "bash .claude/hooks/test-block-dangerous-git.sh",
-    "test:worktrees": "bash .agents/skills/tick/test-worktrees.sh",
-    "test:queue": "GIT_AUTHOR_NAME=queue-test GIT_AUTHOR_EMAIL=queue-test@example.invalid GIT_COMMITTER_NAME=queue-test GIT_COMMITTER_EMAIL=queue-test@example.invalid bash .agents/skills/tick/test/test-queue.sh",
+    "test:worktrees": "python3 scripts/test-worktrees.py",
     "test:read-main": "bash .agents/skills/read-main/test/test-read-main.sh",
     "check": "node scripts/check.mjs",
     "test:gates": "node scripts/test-gates.mjs",
@@ -38,9 +37,7 @@
     "test:pr-state": "bash scripts/test-pr-state.sh",
     "test:pinned-node": "bash scripts/test-pinned-node.sh",
     "test:triage-finder": "node scripts/test-triage-finder.mjs",
-    "test:land-recovery": "node scripts/test-land-recovery.mjs",
-    "test:process-review": "node .agents/skills/process-review/test-collect.mjs",
-    "test:routing": "node .agents/skills/delegate/test-usage.mjs && node .agents/skills/delegate/test-route.mjs && node scripts/test-model-ids.mjs && node scripts/check-model-ids.mjs"
+    "test:process-review": "node .agents/skills/process-review/test-collect.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

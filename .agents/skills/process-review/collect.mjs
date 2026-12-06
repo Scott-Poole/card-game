@@ -15,7 +15,6 @@ import {
   readHygiene,
   readSkills,
   readT3,
-  readTarget,
   repoName,
 } from "./sources.mjs";
 
@@ -152,7 +151,6 @@ const report = buildReport({
   codex: readCodex({ dir: options.codexDir, repoName: name, linkedIds }),
   skills: readSkills(options.repo),
   hygiene: readHygiene(options.repo),
-  target: readTarget(options.repo),
 });
 
 let text;

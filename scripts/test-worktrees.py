@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'worktrees.sh'
+SCRIPT = Path(__file__).resolve().parent / 'worktrees.sh'
 
 class Sweep(unittest.TestCase):
     def test_protected_checkout(self):

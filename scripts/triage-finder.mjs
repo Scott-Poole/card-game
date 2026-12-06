@@ -1,73 +1,49 @@
-// T3 owns thread existence checks; --grills supplies confirmed ticket states.
+// Lists the tickets nightly triage settles, oldest first. A ticket with a trusted `## Needs you`
+// waits on Scott and belongs to the t3-workflows `triage` dispatcher, so it is never listed here.
 import { execFileSync } from "node:child_process";
-import { URL } from "node:url";
-import { readFileSync } from "node:fs";
-const config = JSON.parse(
-  readFileSync(
-    process.env.TRIAGE_CONFIG ??
-      new URL("../.agents/skills/tick/config.json", import.meta.url),
-    "utf8",
-  ),
-);
-if (
-  !Array.isArray(config.trustedAuthors) ||
-  !config.trustedAuthors.every((author) => typeof author === "string")
-)
-  throw new Error("Invalid trust policy");
-const args = process.argv.slice(2);
-if (args.length && !(args.length === 2 && args[0] === "--grills"))
-  throw new Error("Usage: triage-finder.mjs [--grills verified-states.json]");
-const grills = args.length ? JSON.parse(readFileSync(args[1], "utf8")) : null;
-const pages = execFileSync(
-  "gh",
-  [
-    "api",
-    "--paginate",
-    "--jq",
-    ".[] | @json",
-    "repos/Scott-Poole/card-game/issues?state=open&per_page=100",
-  ],
-  { encoding: "utf8" },
-);
-const issues = pages.trim()
-  ? pages
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line))
-  : [];
+
+const REPO = "repos/Scott-Poole/card-game";
+const TRUSTED = ["OWNER", "MEMBER", "COLLABORATOR"];
+const STATE_LABELS = [
+  "ready-for-agent",
+  "backlog",
+  "grilling",
+  "in-progress",
+  "planning",
+  "research",
+  "wontfix",
+];
+
+if (process.argv.length > 2) throw new Error("Usage: triage-finder.mjs");
+
+const list = (path) => {
+  const out = execFileSync(
+    "gh",
+    ["api", "--paginate", "--jq", ".[] | @json", path],
+    { encoding: "utf8" },
+  ).trim();
+  return out ? out.split("\n").map((line) => JSON.parse(line)) : [];
+};
+const has = (issue, name) => issue.labels.some((label) => label.name === name);
+const trusted = (item) => TRUSTED.includes(item.author_association);
+
 const output = [];
-for (const issue of issues
-  .filter(
-    (issue) =>
-      !issue.pull_request && config.trustedAuthors.includes(issue.user?.login),
-  )
+for (const issue of list(`${REPO}/issues?state=open&per_page=100`)
+  .filter((issue) => !issue.pull_request && trusted(issue))
   .sort(
     (a, b) => a.created_at.localeCompare(b.created_at) || a.number - b.number,
   )) {
-  if (issue.labels.some((label) => label.name === "backlog")) continue;
-  if (issue.labels.some((label) => label.name === "grilling")) {
-    if (grills === null) output.push(`CHECK ${issue.number}`);
-    else if (
-      grills[issue.number] === "missing" ||
-      grills[issue.number] === "terminal-failed"
-    )
-      output.push(`STALE ${issue.number}`);
-    else if (grills[issue.number] !== "live")
-      throw new Error(`Unverified grilling ticket #${issue.number}`);
-  } else if (
-    issue.labels.some((label) => label.name === "needs-triage") ||
-    !issue.labels.some(({ name }) =>
-      [
-        "ready-for-agent",
-        "backlog",
-        "grilling",
-        "in-progress",
-        "planning",
-        "research",
-        "wontfix",
-      ].includes(name),
-    )
+  if (has(issue, "backlog") || has(issue, "grilling")) continue;
+  if (
+    !has(issue, "needs-triage") &&
+    STATE_LABELS.some((name) => has(issue, name))
   )
-    output.push(`TRIAGE ${issue.number}`);
+    continue;
+  const waitsOnScott = list(
+    `${REPO}/issues/${issue.number}/comments?per_page=100`,
+  ).some(
+    (comment) => trusted(comment) && comment.body?.startsWith("## Needs you"),
+  );
+  if (!waitsOnScott) output.push(`TRIAGE ${issue.number}`);
 }
 if (output.length) process.stdout.write(`${output.join("\n")}\n`);

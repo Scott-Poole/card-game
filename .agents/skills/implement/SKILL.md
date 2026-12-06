@@ -7,7 +7,7 @@ description: >-
 
 # Implement
 
-Owned by this repo. You take one GitHub ticket to an open PR that is ready for QA, and stop there. What happens next is GitHub state, not yours: the [`qa`](../qa/SKILL.md) skill checks the PR, [`fix`](../fix/SKILL.md) answers what QA finds, and only workflow code merges ([PR states](../../../docs/agents/triage-labels.md#pr-states)). So you review nothing, merge nothing, and run no `land`.
+Owned by this repo. You take one GitHub ticket to an open PR that is ready for QA, and stop there. What happens next is GitHub state, not yours: the [`qa`](../qa/SKILL.md) skill checks the PR, [`fix`](../fix/SKILL.md) answers what QA finds, and only workflow code merges ([PR states](../../../docs/agents/triage-labels.md#pr-states)). So you review nothing and merge nothing.
 
 The same steps serve two callers. **By hand**, someone in a thread asks you to implement a ticket. **From a workflow**, the `implement-ticket` workflow has already claimed the ticket and made your checkout; its brief names the ticket and the output to finish with.
 
