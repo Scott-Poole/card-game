@@ -26,3 +26,15 @@ A stale claim is checked through T3, then refreshed, woken, or released; age alo
 ## Completed specs
 
 `queue.sh parent-done <child>` closes a parent once all children are closed, with one comment listing the children. Repeating it changes nothing.
+
+## PR states
+
+A PR from the `implement` skill moves through three labels, one at a time; skills and people set them with `bash scripts/pr-state.sh <pr> <state>`, which leaves exactly one. Each skill ends by setting the next one; the t3-workflows dispatcher (`pr-queue`) finds PRs by these labels and starts the matching workflow, so work done by hand joins the flow the same way.
+
+| Label       | Whose turn      | Next action                                                                                   |
+| ----------- | --------------- | --------------------------------------------------------------------------------------------- |
+| `needs-qa`  | QA (`qa` skill) | Use the change at its head; post `## QA: <verdict> at <sha>`, then `qa-passed` or `needs-fix` |
+| `needs-fix` | A fixer (`fix`) | Fix the newest QA findings or failing CI, push, then `needs-qa`                               |
+| `qa-passed` | Workflow code   | Merge, only while the PR head is the SHA QA passed and CI is green                            |
+
+Only workflow code merges. A push after a pass moves the head past the passed SHA, so the PR goes back to `needs-qa` instead of merging. A `## QA: blocked` verdict clears the label: a person or the workflow hands the ticket back.

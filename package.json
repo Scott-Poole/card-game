@@ -35,6 +35,7 @@
     "test:stories": "node scripts/test-stories.mjs",
     "test:working-markdown": "node scripts/test-working-markdown.mjs && node scripts/check-working-markdown.mjs",
     "test:label-issues": "bash scripts/test-label-issues.sh",
+    "test:pr-state": "bash scripts/test-pr-state.sh",
     "test:pinned-node": "bash scripts/test-pinned-node.sh",
     "test:triage-finder": "node scripts/test-triage-finder.mjs",
     "test:land-recovery": "node scripts/test-land-recovery.mjs",
