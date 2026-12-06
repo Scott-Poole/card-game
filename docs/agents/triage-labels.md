@@ -8,24 +8,20 @@ Tickets have three readiness buckets: `ready-for-agent` means every question is 
 | -------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
 | _(none)_ or `needs-triage` | Triage                  | Resolve questions, then mark ready or close as `wontfix`; unresolved questions stay for a grilling thread |
 | `backlog`                  | Scott                   | Promote when relevant; otherwise leave parked                                                             |
-| `ready-for-agent`          | An agent                | Claim or resume the ticket                                                                                |
-| `grilling`                 | An open grilling thread | Settle the remaining questions                                                                            |
-| `in-progress`              | The working agent       | Merge, escalate, or have its stale claim checked                                                          |
-| `planning`                 | A planner               | File tickets and close its tracking issue                                                                 |
+| `ready-for-agent`          | An agent                | The `implement` workflow claims or resumes the ticket                                                     |
+| `grilling`                 | An open grilling thread | Settle the remaining questions; set by the `triage-ticket` workflow                                       |
+| `in-progress`              | The working agent       | Open a PR for QA, or hand the ticket back                                                                 |
 | `research`                 | A researcher            | Publish findings                                                                                          |
-| `review-blocked`           | Review workflow         | Obtain the missing review before merging                                                                  |
 
 ## Escalation and hand-back
 
-`queue.sh escalate` adds `needs-triage`, removes `ready-for-agent` and `in-progress`, and requires a comment beginning `## Needs you`. The comment states the decision or action, options and consequences, recommendation, and evidence (PR or failed check). It reads on its own from GitHub.
+A ticket goes back to triage with `needs-triage` (removing `ready-for-agent` and `in-progress`) and a comment beginning `## Needs you`. The comment states the decision or action, options and consequences, recommendation, and evidence (PR or failed check). It reads on its own from GitHub. A workflow run that cannot go on does this itself (t3-workflows `handBack`); a person or skill does it by hand.
 
-Triage resolves the question and folds the answer into the ticket. Work-ticket and land immediately launch the dedicated T3 flow in `.agents/skills/triage/SKILL.md`. Its queue helpers reserve a slot (`grill-start`, at most 10 open grills), record the thread link (`grill-launched`), or clear a failed or confirmed missing thread (`grill-clear`). When ready, rewrite the body, post one resolution comment, remove `grilling`, replace `needs-triage` with `ready-for-agent`, and archive the thread. The tick resumes prior work using claim history and the latest trusted comments. An unresolved ticket stays in `needs-triage` for a grilling thread.
-
-A stale claim is checked through T3, then refreshed, woken, or released; age alone is not an escalation. Escalations do not cap implementation or planning.
+The t3-workflows `triage-ticket` workflow then opens the grill: it checks the ticket (open, `needs-triage`, trusted author, no grill yet, under 10 open grills), adds `grilling`, and starts a `Triage #<n>` T3 thread running the [`triage`](../../.agents/skills/triage/SKILL.md) skill. `handBack` starts it directly; the `triage` dispatcher catches any other ticket with a trusted `## Needs you` and no grill. The skill rewrites the body, posts one resolution comment, removes `grilling`, replaces `needs-triage` with `ready-for-agent`, and archives the thread; the workflow run also removes `grilling` when it ends. The next `implement` run resumes prior work from the ticket's PR or branch. Nightly triage settles the `needs-triage` tickets that have no `## Needs you`, and posts one when a decision is Scott's.
 
 ## Completed specs
 
-`queue.sh parent-done <child>` closes a parent once all children are closed, with one comment listing the children. Repeating it changes nothing.
+Close a parent once all its children are closed, with one comment listing the children.
 
 ## PR states
 

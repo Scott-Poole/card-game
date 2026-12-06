@@ -6,7 +6,7 @@ runs inside Claude Code (Codex and OpenCode children never pass through it) and 
 caller can always obfuscate around it. The authoritative protection for `main` belongs on the
 server (GitHub branch protection), when the plan allows it.
 
-The sanctioned force-delete path is bash .agents/skills/tick/worktrees.sh prune-branches:
+The sanctioned force-delete path is bash scripts/worktrees.sh prune-branches:
 it proves the PR merged at the local tip before deleting. Typed branch -D and update-ref
 deletions stay blocked; the hook sees typed commands, not script internals.
 

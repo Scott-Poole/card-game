@@ -99,7 +99,7 @@ export const proposals = {
   "adjust-routing": {
     sentence: "Adjust model or provider routing toward the target.",
     acceptance: [
-      "The routing configuration changes and `bash .agents/skills/delegate/route.sh plan` reflects it.",
+      "The model picker or a workflow's rating changes, and `node ~/.t3/workflows/picker/pick.ts --scale` reflects it.",
       "The next process review reports the measure closer to its target.",
     ],
   },
